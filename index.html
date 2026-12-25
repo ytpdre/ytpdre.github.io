@@ -2,29 +2,422 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>New Rad City · 浏览器 / 手机版</title>
-<meta http-equiv="refresh" content="0; url=/fallout-nyc-unity/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0d">
+<title>ytpdre · 站点总导航</title>
 <style>
-  :root{--pip:#8fe8bd;--bg:#0b0f0d;--panel:#141b17;--line:#2a3a31}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:#e6edf3;min-height:100vh;display:flex;align-items:center;justify-content:center;
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:32px 40px;text-align:center;max-width:520px}
-  h1{font-size:24px;margin:0 0 8px;letter-spacing:1px;color:var(--pip)}
-  p{color:#9fb0a6;font-size:14px;line-height:1.7;margin:8px 0 22px}
-  a.btn{display:inline-block;padding:13px 28px;border-radius:8px;text-decoration:none;
-    font-weight:700;font-size:15px;background:var(--pip);color:#08120c;border:1px solid var(--pip)}
-  a.btn:active{transform:scale(.97)}
-  small{display:block;color:#6f8279;font-size:12px;margin-top:20px}
+  :root{
+    --pip:#8fe8bd;--pip-dim:#5fae87;
+    --bg:#0b0f0d;--panel:#131a16;--panel2:#18211c;--line:#2a3a31;
+    --tx:#e6edf3;--tx2:#9fb0a6;--tx3:#6f8279;
+    --amber:#e8c07d;--blue:#87c5e8;--violet:#b9a5e8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--tx);min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.6;
+    padding:0 0 calc(48px + env(safe-area-inset-bottom));
+  }
+  /* 顶部 */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(11,15,13,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    padding:14px 16px 10px;
+  }
+  .hrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  h1{font-size:18px;margin:0;letter-spacing:.5px;color:var(--pip);font-weight:700}
+  .sub{color:var(--tx3);font-size:12px}
+  .search{
+    margin-top:10px;display:flex;align-items:center;gap:8px;
+    background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 12px;
+  }
+  .search input{
+    flex:1;background:none;border:0;outline:0;color:var(--tx);
+    font-size:14px;font-family:inherit;min-width:0;
+  }
+  .search input::placeholder{color:var(--tx3)}
+  .clear{
+    background:none;border:0;color:var(--tx3);font-size:16px;cursor:pointer;
+    padding:0 2px;display:none;line-height:1;
+  }
+  .clear.on{display:block}
+  /* 快捷分区 */
+  .tabs{
+    display:flex;gap:8px;overflow-x:auto;padding:10px 16px 0;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;text-decoration:none;color:var(--tx2);
+    border:1px solid var(--line);background:var(--panel);
+    border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap;
+  }
+  .tab:active{background:var(--panel2);color:var(--pip)}
+  /* 主推 */
+  .hero{margin:16px 16px 0}
+  .hero .hl{
+    display:block;text-decoration:none;color:inherit;
+    background:linear-gradient(135deg,#141f19,#101713);
+    border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
+  }
+  .hero .hl:active{transform:scale(.99)}
+  .hero h2{margin:0 0 4px;font-size:16px;color:var(--pip);letter-spacing:.5px}
+  .hero p{margin:0 0 14px;color:var(--tx2);font-size:13px}
+  .hero .go{
+    display:inline-block;background:var(--pip);color:#08120c;font-weight:700;
+    border-radius:8px;padding:10px 22px;font-size:14px;text-decoration:none;
+  }
+  /* 分组 */
+  main{padding:8px 16px 0}
+  .grp{margin-top:26px}
+  .grp h3{
+    font-size:13px;margin:0 0 12px;color:var(--tx3);font-weight:600;
+    letter-spacing:1.5px;text-transform:uppercase;
+    display:flex;align-items:center;gap:9px;
+  }
+  .grp h3::after{content:"";flex:1;height:1px;background:var(--line)}
+  .grid{display:grid;gap:10px;grid-template-columns:1fr}
+  @media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1080px){.grid{grid-template-columns:1fr 1fr 1fr}}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:14px 15px;display:flex;flex-direction:column;gap:7px;
+    transition:border-color .15s,background .15s;
+  }
+  .card:active{background:var(--panel2);border-color:#3c5348}
+  .card .top{display:flex;align-items:flex-start;gap:9px}
+  .card .nm{font-size:14.5px;font-weight:600;color:var(--tx);flex:1;min-width:0}
+  .card .no{
+    flex:0 0 auto;font-size:11px;color:var(--tx3);
+    border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-top:2px;
+  }
+  .card .ds{color:var(--tx2);font-size:12.5px;margin:0;flex:1}
+  .card .meta{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    border-top:1px solid rgba(42,58,49,.7);padding-top:9px;margin-top:2px;
+  }
+  .card .path{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11.5px;color:var(--tx3);flex:1;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .card .acts{display:flex;gap:6px;flex:0 0 auto}
+  .btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--tx2);
+    border-radius:7px;padding:5px 10px;font-size:12px;text-decoration:none;
+    cursor:pointer;font-family:inherit;line-height:1.4;
+  }
+  .btn:active{background:#22302a;color:var(--pip)}
+  .btn.pri{background:var(--pip);border-color:var(--pip);color:#08120c;font-weight:700}
+  .tag{
+    font-size:10.5px;padding:1px 7px;border-radius:999px;font-weight:600;
+    border:1px solid;white-space:nowrap;
+  }
+  .t-game{color:var(--amber);border-color:rgba(232,192,125,.4);background:rgba(232,192,125,.1)}
+  .t-asset{color:var(--pip);border-color:rgba(143,232,189,.35);background:rgba(143,232,189,.1)}
+  .t-arch{color:var(--blue);border-color:rgba(135,197,232,.35);background:rgba(135,197,232,.1)}
+  .t-doc{color:var(--violet);border-color:rgba(185,165,232,.35);background:rgba(185,165,232,.1)}
+  .empty{
+    display:none;text-align:center;color:var(--tx3);font-size:13px;
+    padding:50px 0 30px;
+  }
+  .empty.on{display:block}
+  footer{
+    margin:34px 16px 0;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--tx3);font-size:11.5px;line-height:1.9;
+  }
+  footer a{color:var(--tx3);text-decoration:none;border-bottom:1px dotted var(--line)}
+  #toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    background:#1d2922;border:1px solid var(--line);color:var(--pip);
+    padding:9px 18px;border-radius:9px;font-size:13px;z-index:50;
+    transition:.22s;white-space:nowrap;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>NEW RAD CITY</h1>
-  <p>浏览器 / 手机触控版游戏已迁移到项目站，<br>即将自动跳转……</p>
-  <a class="btn" href="/fallout-nyc-unity/">▶ 点击进入游戏</a>
-  <small>若未自动跳转，请点击上方按钮。完整地址：ytpdre.github.io/fallout-nyc-unity/</small>
+
+<header>
+  <div class="hrow">
+    <h1>ytpdre · 站点总导航</h1>
+    <span class="sub"><b id="cnt">0</b> 个入口 · 10 个 Pages 仓库</span>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="搜索站点名称、说明或路径…" autocomplete="off">
+    <button class="clear" id="clr" aria-label="清空">×</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <a class="tab" href="#g1">游戏 / 互动</a>
+  <a class="tab" href="#g2">Emilia 资产库</a>
+  <a class="tab" href="#g3">离线镜像 / 资料</a>
+  <a class="tab" href="#g4">研究 / 仓库页</a>
 </div>
+
+<div class="hero">
+  <a class="hl" href="/fallout-nyc-unity/">
+    <h2>NEW RAD CITY</h2>
+    <p>浏览器 / 手机触控版 · 点位：ytpdre.github.io/fallout-nyc-unity/</p>
+    <span class="go">进入游戏</span>
+  </a>
+</div>
+
+<main>
+
+  <section class="grp" id="g1">
+    <h3>游戏 / 互动</h3>
+    <div class="grid">
+
+      <div class="card" data-k="new rad city 辐射 游戏 game 浏览器 手机 触控 fallout">
+        <div class="top"><span class="nm">New Rad City</span><span class="tag t-game">游戏</span><span class="no">01</span></div>
+        <p class="ds">浏览器 / 手机触控版主入口，项目落地页。</p>
+        <div class="meta"><span class="path">/fallout-nyc-unity/</span>
+          <span class="acts"><button class="btn cp" data-u="/fallout-nyc-unity/">复制</button><a class="btn pri" href="/fallout-nyc-unity/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="new rad city 游戏本体 game 网页版 fallout">
+        <div class="top"><span class="nm">New Rad City · 游戏本体</span><span class="tag t-game">游戏</span><span class="no">02</span></div>
+        <p class="ds">直接进游戏的构建目录，跳过落地页。</p>
+        <div class="meta"><span class="path">/fallout-nyc-unity/game/</span>
+          <span class="acts"><button class="btn cp" data-u="/fallout-nyc-unity/game/">复制</button><a class="btn pri" href="/fallout-nyc-unity/game/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="霜线行动 钢铁同盟 frostline 极地 机甲 演示 titanfps1">
+        <div class="top"><span class="nm">霜线行动 · 钢铁同盟</span><span class="tag t-game">互动演示</span><span class="no">03</span></div>
+        <p class="ds">FROSTLINE OP.01 极地机甲交互页，机库整备 / 任务简报 / 行动档案。</p>
+        <div class="meta"><span class="path">/all/titanfps1/</span>
+          <span class="acts"><button class="btn cp" data-u="/all/titanfps1/">复制</button><a class="btn pri" href="/all/titanfps1/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="音击 ongeki refresh 音游 玩家登录 ogk">
+        <div class="top"><span class="nm">ONGEKI WEB · 音击 Re:Fresh</span><span class="tag t-game">游戏</span><span class="no">04</span></div>
+        <p class="ds">音游网页端，含玩家登录、曲库与成绩页面。</p>
+        <div class="meta"><span class="path">/ogk-p-a-g-e-s/</span>
+          <span class="acts"><button class="btn cp" data-u="/ogk-p-a-g-e-s/">复制</button><a class="btn pri" href="/ogk-p-a-g-e-s/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="grp" id="g2">
+    <h3>Emilia's PLAYROOM 资产库</h3>
+    <div class="grid">
+
+      <div class="card" data-k="staticmesh glb 1104 网格 emilia static 模型 浏览">
+        <div class="top"><span class="nm">StaticMesh Browser · 1104 网格</span><span class="tag t-asset">模型</span><span class="no">05</span></div>
+        <p class="ds">1104 个 GLB，19 个 tar 分包前端解包，支持 Range 直取与油猴跨域桥。</p>
+        <div class="meta"><span class="path">/emilia-static/</span>
+          <span class="acts"><button class="btn cp" data-u="/emilia-static/">复制</button><a class="btn pri" href="/emilia-static/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="morphtarget 形态键 4534 delta motion2 动画">
+        <div class="top"><span class="nm">MorphTarget</span><span class="tag t-asset">形态键</span><span class="no">06</span></div>
+        <p class="ds">119/122 网格 · 4534 形态键 · 7,732,006 delta，云端 MorphTarget 查看页。</p>
+        <div class="meta"><span class="path">/motion2/</span>
+          <span class="acts"><button class="btn cp" data-u="/motion2/">复制</button><a class="btn pri" href="/motion2/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="vr pak 容器 ucas 8.1gb 分卷 vr-paks-1">
+        <div class="top"><span class="nm">VR pak 容器清单</span><span class="tag t-asset">分包</span><span class="no">07</span></div>
+        <p class="ds">10 个 pak 容器 · 合计 8.1GB · 剔除无关内容，附 Release 分卷资产。</p>
+        <div class="meta"><span class="path">/motion2/vr/</span>
+          <span class="acts"><button class="btn cp" data-u="/motion2/vr/">复制</button><a class="btn pri" href="/motion2/vr/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="语音 音频 mp3 soundwave 220 emilia audio 播放器">
+        <div class="top"><span class="nm">Emilia's PLAYROOM 语音站</span><span class="tag t-asset">音频</span><span class="no">08</span></div>
+        <p class="ds">220 个音频条目，在线播放器，含语音 / 音效分类。</p>
+        <div class="meta"><span class="path">/emilia-audio/</span>
+          <span class="acts"><button class="btn cp" data-u="/emilia-audio/">复制</button><a class="btn pri" href="/emilia-audio/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="gltf 资产浏览器 usmap dump 材质 贴图">
+        <div class="top"><span class="nm">glTF 资产浏览器</span><span class="tag t-asset">模型</span><span class="no">09</span></div>
+        <p class="ds">USMAP 导出资产的 glTF 浏览与预览。</p>
+        <div class="meta"><span class="path">/usmap-dump/</span>
+          <span class="acts"><button class="btn cp" data-u="/usmap-dump/">复制</button><a class="btn pri" href="/usmap-dump/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="grp" id="g3">
+    <h3>离线镜像 / 资料库</h3>
+    <div class="grid">
+
+      <div class="card" data-k="sdgb 索引 index 离线镜像 汇总 入口">
+        <div class="top"><span class="nm">sdgb-index · 离线镜像索引</span><span class="tag t-arch">索引</span><span class="no">10</span></div>
+        <p class="ds">不依赖原始站点的静态资源索引，下含镜像、查询、下载等子入口。</p>
+        <div class="meta"><span class="path">/sdgb-index/</span>
+          <span class="acts"><button class="btn cp" data-u="/sdgb-index/">复制</button><a class="btn pri" href="/sdgb-index/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="深夜食堂 lemonno 博客 全站 离线镜像 network">
+        <div class="top"><span class="nm">深夜不开门的深夜食堂</span><span class="tag t-arch">全站镜像</span><span class="no">11</span></div>
+        <p class="ds">lemonno.xyz 全站离线镜像，130 页，SW 缓存优先导航兜底。</p>
+        <div class="meta"><span class="path">/sdgb-index/network/</span>
+          <span class="acts"><button class="btn cp" data-u="/sdgb-index/network/">复制</button><a class="btn pri" href="/sdgb-index/network/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="初雪 sense 个人站 状态 画廊 博客 network2">
+        <div class="top"><span class="nm">Sense</span><span class="tag t-arch">个人站</span><span class="no">12</span></div>
+        <p class="ds">个人主页 / 画廊 / 状态页，纯前端状态查询带多源兜底。</p>
+        <div class="meta"><span class="path">/sdgb-index/network2/</span>
+          <span class="acts"><button class="btn cp" data-u="/sdgb-index/network2/">复制</button><a class="btn pri" href="/sdgb-index/network2/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="舞萌 dx 收藏品 查询 maimai id">
+        <div class="top"><span class="nm">舞萌DX · 收藏品查询</span><span class="tag t-arch">查询</span><span class="no">13</span></div>
+        <p class="ds">maimai DX 收藏品数据查询页。</p>
+        <div class="meta"><span class="path">/sdgb-index/id/</span>
+          <span class="acts"><button class="btn cp" data-u="/sdgb-index/id/">复制</button><a class="btn pri" href="/sdgb-index/id/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="大文件 下载 sega alls zip 324mb 分卷 downloads">
+        <div class="top"><span class="nm">大文件下载 · SEGA_Alls.zip</span><span class="tag t-arch">下载</span><span class="no">14</span></div>
+        <p class="ds">约 324MB，11 个分卷，走 Releases 前端获取。</p>
+        <div class="meta"><span class="path">/sdgb-index/network/_net/downloads.html</span>
+          <span class="acts"><button class="btn cp" data-u="/sdgb-index/network/_net/downloads.html">复制</button><a class="btn pri" href="/sdgb-index/network/_net/downloads.html" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="astrae library 素材 库 wiki 镜像">
+        <div class="top"><span class="nm">Library · Astrae</span><span class="tag t-arch">资料库</span><span class="no">15</span></div>
+        <p class="ds">Astrae Studio 资料库离线镜像，独立 Pages 站点。</p>
+        <div class="meta"><span class="path">/astrae-studio/wiki/</span>
+          <span class="acts"><button class="btn cp" data-u="/astrae-studio/wiki/">复制</button><a class="btn pri" href="/astrae-studio/wiki/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="astrae studio viewer 查看器 镜像 备份">
+        <div class="top"><span class="nm">Studio · Astrae 查看器</span><span class="tag t-arch">查看器</span><span class="no">16</span></div>
+        <p class="ds">同库的另一份镜像宿主，含 Studio 查看器。</p>
+        <div class="meta"><span class="path">/sdgb-index/network/astrae/viewer/</span>
+          <span class="acts"><button class="btn cp" data-u="/sdgb-index/network/astrae/viewer/">复制</button><a class="btn pri" href="/sdgb-index/network/astrae/viewer/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="印卡 图鉴 cardmaker sega ongeki chunithm maimai 卡面">
+        <div class="top"><span class="nm">印卡图鉴 · SEGA Cardmaker</span><span class="tag t-arch">图鉴</span><span class="no">17</span></div>
+        <p class="ds">ONGEKI / CHUNITHM / maimai DX 三作卡面典藏。</p>
+        <div class="meta"><span class="path">/ogk-p-a-g-e-s/gekichumaicard/</span>
+          <span class="acts"><button class="btn cp" data-u="/ogk-p-a-g-e-s/gekichumaicard/">复制</button><a class="btn pri" href="/ogk-p-a-g-e-s/gekichumaicard/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="grp" id="g4">
+    <h3>研究 / 仓库页</h3>
+    <div class="grid">
+
+      <div class="card" data-k="研究 材料 索引 docs research decisions troubleshooting verification">
+        <div class="top"><span class="nm">研究材料索引</span><span class="tag t-doc">档案</span><span class="no">18</span></div>
+        <p class="ds">ONGEKI 镜像任务过程档案：任务拆解、10 个关键决策、11 个坑、逐条验证。</p>
+        <div class="meta"><span class="path">/ogk-p-a-g-e-s/research/</span>
+          <span class="acts"><button class="btn cp" data-u="/ogk-p-a-g-e-s/research/">复制</button><a class="btn pri" href="/ogk-p-a-g-e-s/research/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="astrae studio mirror 跳转 入口">
+        <div class="top"><span class="nm">Astrae Studio mirror</span><span class="tag t-doc">跳转</span><span class="no">19</span></div>
+        <p class="ds">仓库根路径，自动跳转到 /wiki/。</p>
+        <div class="meta"><span class="path">/astrae-studio/</span>
+          <span class="acts"><button class="btn cp" data-u="/astrae-studio/">复制</button><a class="btn pri" href="/astrae-studio/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+      <div class="card" data-k="all jekyll 仓库页 titanfps">
+        <div class="top"><span class="nm">all · 仓库页</span><span class="tag t-doc">仓库</span><span class="no">20</span></div>
+        <p class="ds">默认 Jekyll 页，主要承载 /titanfps1/ 演示。</p>
+        <div class="meta"><span class="path">/all/</span>
+          <span class="acts"><button class="btn cp" data-u="/all/">复制</button><a class="btn pri" href="/all/" target="_blank" rel="noopener">打开</a></span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="empty" id="emp">没有匹配的站点</div>
+
+  <footer>
+    共 10 个 Pages 仓库：ytpdre.github.io / all / astrae-studio / emilia-audio / emilia-static / fallout-nyc-unity / motion2 / ogk-p-a-g-e-s / sdgb-index / usmap-dump<br>
+    本页仅做汇总入口，各站独立部署，互不影响。<a href="https://github.com/ytpdre" target="_blank" rel="noopener">github.com/ytpdre</a>
+  </footer>
+</main>
+
+<div id="toast">已复制链接</div>
+
+<script>
+(function(){
+  var q=document.getElementById('q'),clr=document.getElementById('clr'),
+      emp=document.getElementById('emp'),cnt=document.getElementById('cnt'),
+      cards=[].slice.call(document.querySelectorAll('.card')),
+      grps=[].slice.call(document.querySelectorAll('.grp')),
+      toast=document.getElementById('toast'),tt;
+  cnt.textContent=cards.length;
+
+  function norm(s){return (s||'').toLowerCase();}
+  function filter(){
+    var k=norm(q.value.trim());
+    clr.classList.toggle('on',!!k);
+    var hit=0;
+    cards.forEach(function(c){
+      var hay=norm(c.getAttribute('data-k')+' '+c.textContent);
+      var ok=!k||hay.indexOf(k)>-1;
+      c.style.display=ok?'':'none';
+      if(ok)hit++;
+    });
+    grps.forEach(function(g){
+      var vis=[].slice.call(g.querySelectorAll('.card')).some(function(c){return c.style.display!=='none';});
+      g.style.display=vis?'':'none';
+    });
+    emp.classList.toggle('on',hit===0);
+  }
+  q.addEventListener('input',filter);
+  clr.addEventListener('click',function(){q.value='';filter();q.focus();});
+
+  function showToast(t){
+    toast.textContent=t;toast.classList.add('on');
+    clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on');},1500);
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.cp'):null;
+    if(!b)return;
+    var u=location.origin+b.getAttribute('data-u');
+    var done=function(){showToast('已复制 '+b.getAttribute('data-u'));};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(u).then(done,function(){fallback(u);});
+    }else{fallback(u);}
+    function fallback(t){
+      var ta=document.createElement('textarea');
+      ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done();}catch(err){showToast('复制失败，请手动选择');}
+      document.body.removeChild(ta);
+    }
+  });
+})();
+</script>
 </body>
 </html>
